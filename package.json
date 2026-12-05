@@ -1,16 +1,8 @@
 {
   "name": "alloy-smart-parking",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "db:create": "wrangler d1 create alloy-reports",
-    "db:migrate": "wrangler d1 migrations apply alloy-reports --remote",
-    "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler deploy --config wrangler.preview.jsonc --temporary"
-  },
-  "devDependencies": {
-    "wrangler": "^4.102.0"
+    "start": "node server.js"
   }
 }

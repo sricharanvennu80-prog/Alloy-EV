@@ -1,26 +1,26 @@
-# Alloy website deployment
+# Alloy public demo — Render + Supabase
 
-This package deploys the Alloy parking and EV charging website with a shared report form. The page is served as a static asset, and the report endpoint stores submissions in Cloudflare D1.
+This bundle fixes the Render 502 (`fs.createReadStream is not a function`) and saves public reports and reservation requests in a shared Supabase database. Put these files at the repository root beside one another: `Dockerfile`, `index.html`, `package.json`, and `server.js`.
 
-## Publish a temporary preview
+## 1. Create database tables
 
-To put up a temporary public preview without connecting the shared report database, install the development tool with `npm install` and run `npm run deploy:preview`. Reports from that preview stay in each visitor’s browser.
+Create a Supabase project, open **SQL Editor**, paste `database.sql`, and run it. In **Project Settings → API Keys**, copy the Project URL and a **Secret key**. The key is server-only; never put it into `index.html`, GitHub, or a public message.
 
-## Publish the complete site
+## 2. Set Render environment variables
 
-1. Open this folder in a terminal and install its development tool: `npm install`.
-2. Sign in to your own Cloudflare account: `npx wrangler login`.
-3. Create the report database: `npm run db:create`.
-4. Copy the database ID printed by Wrangler into `wrangler.jsonc`, replacing `REPLACE_WITH_CREATED_DATABASE_ID`.
-5. Create the reports table: `npm run db:migrate`.
-6. Preview locally with `npm run dev`, then publish with `npm run deploy`.
+In Render, open the Alloy service → **Environment** and add:
 
-The website will appear at the `workers.dev` URL printed after deployment. The default project uses Cloudflare's included free tier. If its D1 daily limits are reached, new report queries pause until the limits reset; keep the account on the Free plan unless you choose to upgrade.
+- `SUPABASE_URL` = your Supabase Project URL
+- `SUPABASE_SECRET_KEY` = the Supabase secret key
 
-## Review reports
+Save changes. Render will redeploy. Keep keys in Render Environment only.
 
-Report submissions are stored in the `reports` table in D1. Review them in the Cloudflare dashboard under the `alloy-reports` database. Do not publish the report table as a public endpoint.
+## 3. Deploy the code
 
-## Prototype note
+Replace the repository's `Dockerfile`, `index.html`, `package.json`, and `server.js` with the files in this bundle, all at the repository root, then commit to `main`. Render should build and redeploy automatically. Open the site and submit one report; confirm the new row appears in `reports` in Supabase. A reservation click writes a request to `reservation_requests`.
 
-Parking availability, charger status, prices, and reservation behavior on the page are sample data. A live parking or EV charging provider feed still needs to be connected.
+## Honest prototype limits
+
+The map, listed prices, and availability counts are sample data; no parking operator or charger status feed is connected. A saved reservation is a request record for this prototype, not a confirmed real-world booking. Connect a real operator API before treating displayed availability or a request as authoritative. The visitor's usage-history badge is stored in that visitor's browser; the shared request itself is stored in Supabase.
+
+Free-plan notes: Render free web services can sleep and lose local file changes, so this bundle does not store data in local files. Supabase Free can pause projects after a week of low activity; its data remains and the project can be restored. See the providers' current limits before relying on it for an event.
